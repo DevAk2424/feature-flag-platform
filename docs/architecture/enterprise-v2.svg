@@ -1,0 +1,92 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="860" height="540" viewBox="0 0 860 540" role="img" font-family="Helvetica, Arial, sans-serif">
+  <title>Enterprise v2 architecture — React dashboard, Java control plane and streaming gateway, Python AI risk service, Kafka event bus, Postgres</title>
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#6b7c8d"/>
+    </marker>
+  </defs>
+
+  <style>
+    .box { fill: #f4f6f8; stroke: #6b7c8d; stroke-width: 1.5; }
+    .bus { fill: #eef3f7; stroke: #6b7c8d; stroke-width: 1.5; }
+    .note { fill: #fafafa; stroke: #6b7c8d; stroke-width: 1.5; stroke-dasharray: 5 4; }
+    .edge { fill: none; stroke: #6b7c8d; stroke-width: 1.5; }
+    .edge-dashed { fill: none; stroke: #6b7c8d; stroke-width: 1.5; stroke-dasharray: 5 4; }
+    .title { font-size: 15px; font-weight: bold; fill: #2d3748; }
+    .box-title { font-size: 13px; font-weight: bold; fill: #2d3748; }
+    .box-sub { font-size: 11px; fill: #5a6b7a; }
+    .box-sub-sm { font-size: 10px; fill: #5a6b7a; }
+    .edge-label { font-size: 11px; fill: #5a6b7a; }
+    .foot { font-size: 11px; fill: #5a6b7a; }
+  </style>
+
+  <text class="title" x="40" y="30">Enterprise v2 — feature flag platform</text>
+
+  <!-- Boxes -->
+  <rect class="box" x="40" y="56" width="180" height="56" rx="2"/>
+  <text class="box-title" x="130" y="80" text-anchor="middle">React dashboard</text>
+  <text class="box-sub" x="130" y="98" text-anchor="middle">commands · SSE · proposals</text>
+
+  <rect class="box" x="640" y="56" width="180" height="56" rx="2"/>
+  <text class="box-title" x="730" y="80" text-anchor="middle">Application SDKs</text>
+  <text class="box-sub" x="730" y="98" text-anchor="middle">evaluate flags locally</text>
+
+  <rect class="box" x="40" y="186" width="180" height="64" rx="2"/>
+  <text class="box-title" x="130" y="212" text-anchor="middle">Control plane</text>
+  <text class="box-sub" x="130" y="230" text-anchor="middle">Java 21 · Spring Boot + JPA</text>
+  <text class="box-sub-sm" x="130" y="246" text-anchor="middle">flag CRUD · versions · audit</text>
+
+  <rect class="box" x="340" y="186" width="180" height="64" rx="2"/>
+  <text class="box-title" x="430" y="212" text-anchor="middle">Streaming gateway</text>
+  <text class="box-sub" x="430" y="230" text-anchor="middle">Java 21 · Spring WebFlux</text>
+  <text class="box-sub-sm" x="430" y="246" text-anchor="middle">SSE streaming to clients</text>
+
+  <rect class="box" x="640" y="186" width="180" height="64" rx="2"/>
+  <text class="box-title" x="730" y="212" text-anchor="middle">AI risk service</text>
+  <text class="box-sub" x="730" y="230" text-anchor="middle">Python · FastAPI</text>
+  <text class="box-sub-sm" x="730" y="246" text-anchor="middle">deterministic rules + LLM explainer</text>
+
+  <rect class="bus" x="250" y="320" width="360" height="46" rx="2"/>
+  <text class="box-title" x="430" y="340" text-anchor="middle">Kafka</text>
+  <text class="box-sub" x="430" y="357" text-anchor="middle">flag-config-events · flag-commands</text>
+
+  <rect class="box" x="40" y="450" width="180" height="56" rx="2"/>
+  <text class="box-title" x="130" y="474" text-anchor="middle">Postgres</text>
+  <text class="box-sub" x="130" y="492" text-anchor="middle">H2 in sandbox</text>
+
+  <rect class="note" x="340" y="450" width="180" height="56" rx="2"/>
+  <text class="box-title" x="430" y="470" text-anchor="middle" font-size="12">Last-known-good snapshot</text>
+  <text class="box-sub-sm" x="430" y="486" text-anchor="middle">served if control plane is down</text>
+  <text class="box-sub-sm" x="430" y="499" text-anchor="middle">snapshot marked stale=true</text>
+
+  <rect class="box" x="640" y="320" width="180" height="46" rx="2"/>
+  <text class="box-title" x="730" y="340" text-anchor="middle">App metrics</text>
+  <text class="box-sub" x="730" y="357" text-anchor="middle">flag metrics</text>
+
+  <!-- Edges -->
+  <path class="edge" d="M100,112 V186" marker-end="url(#arrow)"/>
+  <path class="edge" d="M220,84 H430 V186" marker-end="url(#arrow)"/>
+  <path class="edge" d="M160,112 V150 H730 V186" marker-end="url(#arrow)"/>
+  <path class="edge" d="M520,218 H580 V76 H640" marker-end="url(#arrow)"/>
+  <path class="edge" d="M170,250 V343 H250" marker-end="url(#arrow)"/>
+  <path class="edge" d="M430,320 V250" marker-end="url(#arrow)"/>
+  <path class="edge" d="M640,240 H625 V400 H560 V366" marker-end="url(#arrow)"/>
+  <path class="edge" d="M300,320 V290 H210 V250" marker-end="url(#arrow)"/>
+  <path class="edge" d="M130,250 V450" marker-end="url(#arrow)"/>
+  <path class="edge-dashed" d="M360,250 V306 H230 V472 H340" marker-end="url(#arrow)"/>
+  <path class="edge" d="M730,320 V250" marker-end="url(#arrow)"/>
+
+  <!-- Edge labels -->
+  <text class="edge-label" x="106" y="138">rollout / kill switch</text>
+  <text class="edge-label" x="228" y="78">SSE: snapshot + deltas</text>
+  <text class="edge-label" x="300" y="142" text-anchor="middle">recommendations / proposals</text>
+  <text class="edge-label" x="586" y="130">SSE stream</text>
+  <text class="edge-label" x="164" y="336" text-anchor="end">flag-config-events</text>
+  <text class="edge-label" x="436" y="288">config events</text>
+  <text class="edge-label" x="592" y="415" text-anchor="middle">flag-commands (approved only)</text>
+  <text class="edge-label" x="255" y="282" text-anchor="middle">flag-commands</text>
+  <text class="edge-label" x="136" y="300">flags, versions, audit</text>
+  <text class="edge-label" x="736" y="288">flag metrics</text>
+
+  <text class="foot" x="40" y="532">Sandbox profile: Kafka → in-process event bus, Postgres → H2. Production: real Kafka + Postgres.</text>
+</svg>

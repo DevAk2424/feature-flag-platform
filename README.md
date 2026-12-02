@@ -44,20 +44,7 @@ Benchmarks: [Measured numbers](#measured-numbers-sandbox-profile-2026-12-02)
 
 ## Enterprise v2 architecture
 
-```mermaid
-flowchart LR
-    UI[React dashboard] -->|commands: rollout / kill switch| CP
-    UI -->|SSE: snapshot + deltas + heartbeat| GW
-    UI -->|recommendations / proposals| AI
-    CP[control-plane-service<br/>Java / Spring Boot + JPA] -->|flag-config-events| K[(Kafka)]
-    K --> GW[streaming-gateway-service<br/>Java / Spring Boot WebFlux]
-    GW -->|SSE stream| SDK[Application SDKs / clients]
-    MET[App metrics] -->|flag-metrics| AI[ai-risk-service<br/>Python / FastAPI]
-    AI -->|flag-commands<br/>ONLY after human approval| K
-    K --> CP
-    CP --- DB[(Postgres<br/>H2 in sandbox)]
-    GW -.->|control plane down| LKG[Last-known-good<br/>snapshot, stale=true]
-```
+![Enterprise v2 architecture](docs/architecture/enterprise-v2.svg)
 
 | Service | Stack | Responsibility |
 |---|---|---|
