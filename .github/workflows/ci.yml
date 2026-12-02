@@ -1,0 +1,92 @@
+# CI — runs the suites that can run headless. A green run here is the
+# gate for merging; the live-stack evidence (benchmarks, demo GIF) is
+# produced by the scripts in enterprise/infra/benchmark/ and docs/demo/
+# and recorded in TEST_RESULTS.md.
+#
+# What CI does NOT do (by design — see TEST_RESULTS.md for why):
+# - Live Docker Compose / Kafka runs: GitHub-hosted runners do have
+#   Docker, and the compose-based benchmarks *can* run there; the
+#   sandbox-relay benchmarks are the no-Docker fallback and are not run
+#   in CI. (A `benchmark-compose` job is a TODO for a follow-up.)
+# - The demo GIF capture (docs/demo/capture.js): it needs a live stack
+#   plus a Playwright browser. It is run manually and committed.
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  python:
+    name: Python — AI service, evals, v1 legacy
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install AI service deps
+        run: pip install -r enterprise/ai-risk-service/requirements.txt
+      - name: AI service unit tests
+        run: |
+          cd enterprise/ai-risk-service
+          python -m unittest discover -s tests
+      - name: AI service API tests
+        run: |
+          cd enterprise/ai-risk-service
+          python -m pytest tests/test_api.py -q
+      - name: Explainer evals (mock mode — offline, no API key)
+        run: |
+          cd enterprise/ai-risk-service
+          python evals/run_evals.py
+      - name: v1 legacy suite
+        run: python -m unittest discover -s tests
+
+  java:
+    name: Java — full Maven reactor
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "21"
+          cache: maven
+      - name: Maven test (offline-safe once deps are cached)
+        run: mvn -f enterprise/pom.xml test
+
+  frontend:
+    name: React — unit tests + production build
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: enterprise/frontend
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "24"
+          cache: npm
+          cache-dependency-path: enterprise/frontend/package-lock.json
+      - run: npm ci
+      - run: npm test
+      - run: npm run build
+
+  manifests:
+    name: K8s manifests — schema validation (no cluster needed)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install kubeconform
+        run: |
+          curl -sSL -o /tmp/kubeconform.tar.gz \
+            "https://github.com/yannh/kubeconform/releases/download/v0.7.0/kubeconform-linux-amd64.tar.gz"
+          tar xzf /tmp/kubeconform.tar.gz -C /tmp kubeconform
+      - name: Validate manifests against Kubernetes 1.31 schemas
+        run: /tmp/kubeconform -summary -kubernetes-version 1.31.0 enterprise/infra/k8s/*.yaml
+      - name: Validate Docker Compose files parse
+        run: |
+          docker compose -f enterprise/infra/docker-compose.yml config -q
+          docker compose -f enterprise/infra/docker-compose.yml \
+            -f enterprise/infra/docker-compose.benchmark.yml config -q
