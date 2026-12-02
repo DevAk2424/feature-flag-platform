@@ -41,7 +41,9 @@ jobs:
           cd enterprise/ai-risk-service
           python evals/run_evals.py
       - name: v1 legacy suite
-        run: python -m unittest discover -s tests
+        run: |
+          cd v1
+          python -m unittest discover -s tests
 
   java:
     name: Java — full Maven reactor
