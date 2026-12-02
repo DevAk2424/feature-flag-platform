@@ -150,7 +150,7 @@ the Java limitation is stated honestly where it applies.
 |---|---|---|---|---|
 | Python — ai-risk-service unit tests, incl. 19 new explainer tests (unittest) | `.venv/bin/python -m unittest discover -s tests` | 29 | 29 | 0 |
 | Python — ai-risk-service API tests (pytest, FastAPI TestClient) | `.venv/bin/python -m pytest tests/test_api.py -q` | 2 | 2 | 0 |
-| Python — v1 legacy suite (unittest, unchanged) | `python3 -m unittest discover -s tests` (repo root) | 32 | 32 | 0 |
+| Python — v1 legacy suite (unittest, unchanged) | `cd v1 && python3 -m unittest discover -s tests` | 32 | 32 | 0 |
 | React — frontend unit tests (Vitest) | `npm test` (in `enterprise/frontend`) | 5 | 5 | 0 |
 | React — frontend production build | `npm run build` | — | **success** | — |
 | Benchmark — propagation latency, sandbox-relay mode, 30 samples | `python3 enterprise/infra/benchmark/propagation_bench.py --mode sandbox-relay --samples 30` | 30 | **30 observed, 0 misses** | — |
@@ -261,7 +261,7 @@ sandbox limitations are stated where they affected how a suite was run.
 | **Java — full reactor** | `mvn -o test` (in `enterprise/`) | **17** | **17** | **0** |
 | Python — ai-risk-service unit tests (unittest) | `.venv/bin/python -m unittest discover -s tests` | 10 | 10 | 0 |
 | Python — ai-risk-service API tests (pytest, FastAPI TestClient) | `.venv/bin/python -m pytest tests/test_api.py -q` | 2 | 2 | 0 |
-| Python — v1 legacy suite (unittest, unchanged) | `python3 -m unittest discover -s tests` (repo root) | 32 | 32 | 0 |
+| Python — v1 legacy suite (unittest, unchanged) | `cd v1 && python3 -m unittest discover -s tests` | 32 | 32 | 0 |
 | React — frontend unit tests (Vitest) | `npm test` (in `enterprise/frontend`) | 5 | 5 | 0 |
 | React — frontend production build | `npm run build` | — | **success** | — |
 

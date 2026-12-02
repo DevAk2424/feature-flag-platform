@@ -1,5 +1,7 @@
 # Distributed Feature Flag and Release Control Platform
 
+[![CI](https://github.com/DevAk2424/feature-flag-platform/actions/workflows/ci.yml/badge.svg)](https://github.com/DevAk2424/feature-flag-platform/actions/workflows/ci.yml)
+
 A LaunchDarkly-style feature-flag platform built by **Akshay K**: flag
 configuration is distributed to application instances, evaluated locally at
 low latency, rolled out gradually, kill-switched instantly, and guarded by
@@ -8,8 +10,10 @@ can only act through a human-approved, audit-logged proposal.
 
 This repo contains two generations:
 
-- **v1 (repo root)** — Python 3.12 stdlib-only reference implementation
+- **v1 (`v1/`)** — Python 3.12 stdlib-only reference implementation
   (REST control plane, polling SDK, dashboard). Still runnable, 32 tests.
+  Marked `linguist-vendored` in `.gitattributes`, so the language bar
+  reflects the v2 Enterprise stack (Java) rather than the legacy code.
 - **v2 Enterprise (`enterprise/`)** — microservices: Java 21 / Spring Boot
   control plane + streaming gateway, Python FastAPI AI service, React
   dashboard, **streaming-first** config propagation (Kafka topics + SSE
@@ -128,6 +132,7 @@ cd enterprise/frontend && npm install && npm run dev            # React dashboar
 ### v1 reference implementation
 
 ```bash
+cd v1
 python3 -m featureflags.server --port 8080   # v1 control plane + dashboard
 python3 demo.py                              # scripted end-to-end story
 python3 -m unittest discover -s tests        # 32 tests
