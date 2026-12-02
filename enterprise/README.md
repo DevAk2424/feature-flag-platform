@@ -9,7 +9,7 @@ reference implementation (repo root, unchanged). v1 stays runnable and its
 | `flag-common/` | Java 21 library | Domain model, SHA-256 bucketing, evaluation engine (ported from v1) |
 | `control-plane-service/` | Java 21, Spring Boot (MVC + JPA) | Flag CRUD, versioning, history, audit; publishes `flag-config-events` |
 | `streaming-gateway-service/` | Java 21, Spring Boot WebFlux | Consumes config events; SSE stream (snapshot + deltas + heartbeat) to clients; last-known-good |
-| `ai-risk-service/` | Python 3.12, FastAPI | Risk engine + guarded proposals; emits `flag-commands` events only after human approval |
+| `ai-risk-service/` | Python 3.12, FastAPI | Deterministic risk engine + guarded proposals; LLM-based explainer (template fallback) — see `../README.md` |
 | `frontend/` | React 18 + Vite | Dashboard on the SSE stream; rollout/kill-switch commands; risk panel; audit view |
 | `infra/` | Docker Compose, Kubernetes, Prometheus | Local/prod deployment, observability |
 

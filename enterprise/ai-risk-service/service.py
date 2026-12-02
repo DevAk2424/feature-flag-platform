@@ -10,14 +10,22 @@ Contract (the important part):
 from __future__ import annotations
 import time, uuid
 from risk_engine import analyze_metrics, Proposal, Recommendation, CONTINUE, HOLD, ROLLBACK, MAX_STEP_INCREASE
+from explainer import Explainer, Explanation
 
 class RiskService:
-    def __init__(self, metrics_consumer, command_publisher):
+    def __init__(self, metrics_consumer, command_publisher, explainer=None):
         self.metrics = metrics_consumer; self.commands = command_publisher
+        # Default explainer reads LLM_* env vars; with no key it renders the
+        # deterministic template, so this stays offline-safe.
+        self.explainer = explainer if explainer is not None else Explainer.from_env()
         self._proposals: dict[str, Proposal] = {}
     def ingest(self, flag_key, metrics): self.metrics.on_metrics(flag_key, metrics)
     def analyze(self, flag_key, metrics=None) -> Recommendation:
         return analyze_metrics(flag_key, metrics or self.metrics.latest(flag_key) or {})
+    def explain(self, flag_key, metrics=None) -> Explanation:
+        """Plain-language narration of the recommendation. Never raises and
+        never changes the recommendation — see explainer.py."""
+        return self.explainer.explain(self.analyze(flag_key, metrics))
     def create_proposal(self, flag_key, metrics=None) -> Proposal:
         rec = self.analyze(flag_key, metrics)
         m = metrics or self.metrics.latest(flag_key) or {}

@@ -9,6 +9,7 @@ events after human approval. This service holds no flag state of its own.
 from __future__ import annotations
 import os
 from fastapi import FastAPI, HTTPException
+from fastapi.middleware.cors import CORSMiddleware
 from pydantic import BaseModel
 from risk_engine import analyze_metrics
 from metrics_consumer import InProcessMetricsConsumer
@@ -21,6 +22,19 @@ def _publisher():
     return HttpCommandPublisher()
 
 app = FastAPI(title="ai-risk-service", version="2.0.0")
+# The React dashboard is served from a different origin (vite preview /
+# file:// in the demo), and the Java services already allow cross-origin
+# calls via Spring's @CrossOrigin. Without this, browsers block the
+# dashboard's POSTs (preflight) to /proposals and /approve — the "Create
+# guarded proposal" button failed with a CORS error (found 2026-12-02
+# while capturing the demo GIF). Permissive here, as in the Java
+# services; restrict allow_origins before exposing this publicly.
+app.add_middleware(
+    CORSMiddleware,
+    allow_origins=["*"],
+    allow_methods=["*"],
+    allow_headers=["*"],
+)
 svc = RiskService(InProcessMetricsConsumer(), _publisher())
 
 class MetricsIn(BaseModel):
@@ -44,6 +58,15 @@ def recommendation(flag_key: str): return svc.analyze(flag_key).to_dict()
 
 @app.post("/flags/{flag_key}/analyze")
 def analyze(flag_key: str, body: AnalyzeIn): return svc.analyze(flag_key, body.metrics).to_dict()
+
+@app.post("/flags/{flag_key}/explain")
+def explain(flag_key: str, body: AnalyzeIn):
+    """Plain-language explanation of the recommendation for this flag.
+    Response carries ``source``: "llm" when an LLM generated the text,
+    "template" when the deterministic fallback rendered it (no API key,
+    disabled, or the LLM call failed). The recommendation itself is always
+    the deterministic rules engine's — the explainer only narrates it."""
+    return svc.explain(flag_key, body.metrics).to_dict()
 
 @app.post("/proposals")
 def create_proposal(body: MetricsIn):

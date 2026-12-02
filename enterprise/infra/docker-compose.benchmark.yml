@@ -1,0 +1,37 @@
+# Benchmark overlay for the full Compose stack.
+#
+# Run (from enterprise/infra):
+#   docker compose -f docker-compose.yml -f docker-compose.benchmark.yml \
+#       --profile benchmark run --rm benchmark
+# The benchmark service waits for the control plane and gateway to answer,
+# then PATCHes a flag 30 times and measures how long each change takes to
+# appear as a delta on the gateway SSE stream. Results land in
+# ./benchmark/results/ as timestamped JSON + Markdown.
+#
+# The main stack must be up first (or use `up` with the profile, which
+# starts dependencies): see benchmark/README.md.
+services:
+  benchmark:
+    build:
+      context: ./benchmark
+    profiles: ["benchmark"]
+    environment:
+      PYTHONUNBUFFERED: "1"
+    command:
+      - "--mode"
+      - "compose"
+      - "--control-plane-url"
+      - "http://control-plane:8080"
+      - "--gateway-url"
+      - "http://streaming-gateway:8081"
+      - "--samples"
+      - "30"
+      - "--out"
+      - "/results"
+    depends_on:
+      control-plane:
+        condition: service_started
+      streaming-gateway:
+        condition: service_started
+    volumes:
+      - ./benchmark/results:/results

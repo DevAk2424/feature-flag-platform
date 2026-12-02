@@ -43,6 +43,10 @@ class InternalEventFeed {
     @GetMapping(value="/internal/config-events", produces=MediaType.TEXT_EVENT_STREAM_VALUE)
     public SseEmitter stream(){
         SseEmitter emitter = new SseEmitter(0L);
+        // Send an initial comment on subscribe: it flushes the HTTP headers
+        // immediately (otherwise a client blocks in urlopen until the first
+        // flag event) and keeps the stream alive between events.
+        try{ emitter.send(SseEmitter.event().comment("connected")); }catch(Exception ignored){}
         var sub = bus.flux().subscribe(ev->{ try{ emitter.send(SseEmitter.event().name("flag-config").id(String.valueOf(ev.configVersion())).data(json.writeValueAsString(ev))); }catch(Exception e){ emitter.completeWithError(e);} },
             emitter::completeWithError, emitter::complete);
         emitter.onCompletion(sub::dispose); emitter.onTimeout(sub::dispose);

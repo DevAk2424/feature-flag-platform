@@ -1,0 +1,94 @@
+{
+  "benchmark": "flag propagation latency (control-plane PATCH -> gateway SSE delta)",
+  "mode": "sandbox-relay",
+  "generated_at_utc": "2026-12-02T20:41:00.722343+00:00",
+  "control_plane_url": "http://localhost:8080",
+  "gateway_url": "http://localhost:8081",
+  "flag_key": "bench-flag",
+  "samples_requested": 10,
+  "warmup_samples": 2,
+  "per_sample_timeout_s": 10.0,
+  "relay": {
+    "relayed_events": 13,
+    "failed_relays": 0
+  },
+  "environment": {
+    "python": "3.12.3",
+    "platform": "Linux-7.0.0-44-generic-x86_64-with-glibc2.39"
+  },
+  "notes": "Sandbox profile (H2 + in-process bus, no Kafka/Docker). The benchmark relayed each event from the control plane's /internal/config-events SSE feed to the gateway's /internal/events ingress because Java processes cannot open outbound TCP in the authoring sandbox. Measured latency INCLUDES the relay hop; it is NOT a Kafka propagation number.",
+  "stats": {
+    "attempted": 10,
+    "observed": 10,
+    "misses": 0,
+    "miss_reasons": [],
+    "min_ms": 14.45,
+    "max_ms": 77.69,
+    "mean_ms": 39.59,
+    "p50_ms": 26.33,
+    "p95_ms": 77.69,
+    "p99_ms": 77.69
+  },
+  "samples": [
+    {
+      "sample": 0,
+      "latency_ms": 73.74,
+      "target_version": 48,
+      "reason": null
+    },
+    {
+      "sample": 1,
+      "latency_ms": 26.33,
+      "target_version": 49,
+      "reason": null
+    },
+    {
+      "sample": 2,
+      "latency_ms": 15.78,
+      "target_version": 50,
+      "reason": null
+    },
+    {
+      "sample": 3,
+      "latency_ms": 14.45,
+      "target_version": 51,
+      "reason": null
+    },
+    {
+      "sample": 4,
+      "latency_ms": 17.43,
+      "target_version": 52,
+      "reason": null
+    },
+    {
+      "sample": 5,
+      "latency_ms": 77.69,
+      "target_version": 53,
+      "reason": null
+    },
+    {
+      "sample": 6,
+      "latency_ms": 22.2,
+      "target_version": 54,
+      "reason": null
+    },
+    {
+      "sample": 7,
+      "latency_ms": 60.53,
+      "target_version": 55,
+      "reason": null
+    },
+    {
+      "sample": 8,
+      "latency_ms": 28.5,
+      "target_version": 56,
+      "reason": null
+    },
+    {
+      "sample": 9,
+      "latency_ms": 59.24,
+      "target_version": 57,
+      "reason": null
+    }
+  ]
+}

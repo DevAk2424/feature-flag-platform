@@ -1,0 +1,40 @@
+{
+  "benchmark": "risk-service evaluation latency (HTTP, localhost)",
+  "generated_at_utc": "2026-12-02T20:38:35.757378+00:00",
+  "ai_url": "http://localhost:8090",
+  "flag_key": "checkout-redesign",
+  "samples_per_endpoint": 100,
+  "warmup_calls": 5,
+  "environment": {
+    "python": "3.12.3",
+    "platform": "Linux-7.0.0-44-generic-x86_64-with-glibc2.39",
+    "cpu_count": 4
+  },
+  "notes": "Template explainer path (no LLM key configured); the /explain series includes rules-engine evaluation + template narration. Not an LLM-call latency number.",
+  "series": [
+    {
+      "endpoint": "/analyze",
+      "attempted": 100,
+      "errors": 0,
+      "observed": 100,
+      "min_ms": 1.741,
+      "mean_ms": 2.099,
+      "p50_ms": 2.038,
+      "p95_ms": 2.566,
+      "p99_ms": 2.889,
+      "max_ms": 3.07
+    },
+    {
+      "endpoint": "/explain",
+      "attempted": 100,
+      "errors": 0,
+      "observed": 100,
+      "min_ms": 1.758,
+      "mean_ms": 1.945,
+      "p50_ms": 1.903,
+      "p95_ms": 2.204,
+      "p99_ms": 2.306,
+      "max_ms": 3.094
+    }
+  ]
+}

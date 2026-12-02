@@ -1,0 +1,62 @@
+{
+  "benchmark": "SSE fan-out (one flag update -> N concurrent subscribers)",
+  "mode": "sandbox-relay",
+  "generated_at_utc": "2026-12-02T20:40:56.938895+00:00",
+  "control_plane_url": "http://localhost:8080",
+  "gateway_url": "http://localhost:8081",
+  "flag_key": "fanout-flag",
+  "samples_per_count": 10,
+  "warmup_samples": 2,
+  "per_sample_timeout_s": 10.0,
+  "relay": {
+    "relayed_events": 37,
+    "failed_relays": 0
+  },
+  "environment": {
+    "python": "3.12.3",
+    "platform": "Linux-7.0.0-44-generic-x86_64-with-glibc2.39",
+    "cpu_count": 4
+  },
+  "notes": "Sandbox profile (H2 + in-process bus, no Kafka/Docker). The benchmark relayed each event from the control plane's /internal/config-events SSE feed to the gateway's /internal/events ingress because Java processes cannot open outbound TCP in the authoring sandbox. Measured latency INCLUDES the relay hop; it is NOT a Kafka fan-out number.",
+  "series": [
+    {
+      "samples": 10,
+      "subscribers": 10,
+      "total_misses": 0,
+      "per_subscriber_p50_ms": 58.87,
+      "per_subscriber_p95_ms": 96.99,
+      "per_subscriber_max_ms": 99.88,
+      "fanout_p50_ms": 63.05,
+      "fanout_p95_ms": 99.88,
+      "fanout_max_ms": 99.88,
+      "fanout_mean_ms": 61.03,
+      "mode": "sandbox-relay"
+    },
+    {
+      "samples": 10,
+      "subscribers": 25,
+      "total_misses": 0,
+      "per_subscriber_p50_ms": 82.6,
+      "per_subscriber_p95_ms": 95.18,
+      "per_subscriber_max_ms": 157.73,
+      "fanout_p50_ms": 89.0,
+      "fanout_p95_ms": 157.73,
+      "fanout_max_ms": 157.73,
+      "fanout_mean_ms": 86.2,
+      "mode": "sandbox-relay"
+    },
+    {
+      "samples": 10,
+      "subscribers": 50,
+      "total_misses": 0,
+      "per_subscriber_p50_ms": 69.82,
+      "per_subscriber_p95_ms": 97.55,
+      "per_subscriber_max_ms": 101.7,
+      "fanout_p50_ms": 79.47,
+      "fanout_p95_ms": 101.7,
+      "fanout_max_ms": 101.7,
+      "fanout_mean_ms": 71.57,
+      "mode": "sandbox-relay"
+    }
+  ]
+}
