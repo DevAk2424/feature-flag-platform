@@ -23,15 +23,21 @@ _ACTION_WORDS = {
 }
 
 
-def numbers_in(text: str) -> list[float]:
-    """All numeric values in `text`, as floats (percent signs ignored)."""
+def _numbers_annotated(text: str) -> list[tuple[float, bool]]:
+    """Numeric values in `text` as (value, is_percent) pairs."""
     out = []
     for tok in _NUMBER_RE.findall(text or ""):
         try:
-            out.append(float(tok.rstrip("%").replace(",", "")))
+            out.append((float(tok.rstrip("%").replace(",", "")),
+                        tok.endswith("%")))
         except ValueError:
             continue
     return out
+
+
+def numbers_in(text: str) -> list[float]:
+    """All numeric values in `text`, as floats (percent signs ignored)."""
+    return [value for value, _ in _numbers_annotated(text)]
 
 
 def _close(a: float, b: float) -> bool:
@@ -46,9 +52,14 @@ def check_grounded(explanation_text: str, prompt: str, action: str) -> list[str]
     """
     violations = []
     allowed = numbers_in(prompt)
-    for value in numbers_in(explanation_text):
-        if not any(_close(value, ref) for ref in allowed):
-            violations.append(f"invented number: {value:g} (not in prompt)")
+    for value, is_percent in _numbers_annotated(explanation_text):
+        if any(_close(value, ref) for ref in allowed):
+            continue
+        # "65%" is the same number as the prompt's "0.65": a percent in
+        # the explanation may be written as the matching fraction.
+        if is_percent and any(_close(value / 100.0, ref) for ref in allowed):
+            continue
+        violations.append(f"invented number: {value:g} (not in prompt)")
     words = [w for w in _ACTION_WORDS.get(action, (action.lower(),))]
     lowered = (explanation_text or "").lower()
     if not any(w in lowered for w in words):

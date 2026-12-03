@@ -1,0 +1,56 @@
+{
+  "evals": "release explainer groundedness + fallback",
+  "mode": "live-nim",
+  "generated_at_utc": "2026-12-02T23:59:31.128445+00:00",
+  "passed": 4,
+  "failed": 0,
+  "total": 4,
+  "base_url": "https://integrate.api.nvidia.com/v1",
+  "model": "nvidia/nemotron-3.5-lightning-30b-a3b",
+  "results": [
+    {
+      "name": "rollback-spike-grounded",
+      "expect": "pass",
+      "source": "llm",
+      "model": "nvidia/nemotron-3.5-lightning-30b-a3b",
+      "provider": "nvidia-nim",
+      "fallback_reason": null,
+      "violations": [],
+      "explanation": "The checkout-redesign flag is recommended for ROLLBACK with 0.90 confidence, driven by an error_rate_delta of 0.08 at the current 10.0% rollout. The suggested rollout of 0.0% means the flag will be fully deactivated. The release engineer will proceed with the rollback and monitor for baseline recovery.",
+      "passed": true
+    },
+    {
+      "name": "continue-healthy-grounded",
+      "expect": "pass",
+      "source": "llm",
+      "model": "nvidia/nemotron-3.5-lightning-30b-a3b",
+      "provider": "nvidia-nim",
+      "fallback_reason": null,
+      "violations": [],
+      "explanation": "The recommendation is CONTINUE_ROLLOUT (confidence 0.85), advancing the rollout to the suggested 35.0%. All guardrail metrics stayed within tolerance versus baseline: error rate changed by +0.10%, latency p95 increased by 10.0ms, and success rate remained at 0.0%. With the current rollout at 10.0% and a sample size of 5,000, the next step is to proceed with the expanded rollout.",
+      "passed": true
+    },
+    {
+      "name": "hold-low-sample-grounded",
+      "expect": "pass",
+      "source": "llm",
+      "model": "nvidia/nemotron-3.5-lightning-30b-a3b",
+      "provider": "nvidia-nim",
+      "fallback_reason": null,
+      "violations": [],
+      "explanation": "The recommendation for checkout-redesign is HOLD with confidence 0.40, keeping the rollout at 10.0%. The decision is driven by sample_size=42, which falls below the required minimum of 100, making risk judgment impossible. Current metrics (error_rate_delta=0.001, latency_p95_delta_ms=10.0, success_rate_delta=0.0) are recorded, but additional data is needed before any rollout adjustment.",
+      "passed": true
+    },
+    {
+      "name": "hold-moderate-grounded",
+      "expect": "pass",
+      "source": "llm",
+      "model": "nvidia/nemotron-3.5-lightning-30b-a3b",
+      "provider": "nvidia-nim",
+      "fallback_reason": null,
+      "violations": [],
+      "explanation": "The checkout-redesign rollout is recommended for HOLD at 10.0% with 0.65 confidence. The decision is driven by an error_rate delta of 0.006 and a latency_p95 delta of 80.0ms observed over a sample size of 5000, with no change in success_rate. Further review of these metrics will determine the next rollout adjustment.",
+      "passed": true
+    }
+  ]
+}

@@ -46,6 +46,17 @@ class CheckerTest(unittest.TestCase):
         text = "Roll back: error rate up 8.00%, confidence 0.9."
         self.assertEqual([], check_grounded(text, self.prompt, "ROLLBACK"))
 
+    def test_percent_fraction_equivalence_is_not_a_hallucination(self):
+        # The prompt states confidence 0.90; "90%" is the same number.
+        text = "Roll back: error rate up 8.0%, confidence 90%."
+        self.assertEqual([], check_grounded(text, self.prompt, "ROLLBACK"))
+
+    def test_unmatched_percent_is_still_flagged(self):
+        # 65% has no matching fraction in the prompt (confidence is 0.90).
+        text = "Roll back: error rate up 8.0%, confidence 65%."
+        violations = check_grounded(text, self.prompt, "ROLLBACK")
+        self.assertTrue(any("65" in v for v in violations))
+
     def test_numbers_in_parses_percentages_and_decimals(self):
         self.assertEqual([8.0, 5000.0, 0.9],
                          numbers_in("up 8.0% on 5000 users, confidence 0.9"))

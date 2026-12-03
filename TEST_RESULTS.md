@@ -12,9 +12,10 @@ ran on 2026-12-02 (UTC) in this sandbox unless marked otherwise.
 | Python — ai-risk-service risk engine (pytest) | `.venv/bin/python -m pytest tests/test_risk_service.py -q` | 10 | 10 |
 | Python — explainer incl. 6 NIM preset tests (pytest) | `.venv/bin/python -m pytest tests/test_explainer.py -q` | 25 | 25 |
 | Python — API incl. CORS regression test (pytest) | `.venv/bin/python -m pytest tests/test_api.py -q` | 3 | 3 |
-| Python — eval harness unit tests (pytest) | `.venv/bin/python -m pytest tests/test_evals.py -q` | 8 | 8 |
-| **Python — ai-risk-service full suite** | `.venv/bin/python -m pytest tests/ -q` | **46** | **46** |
+| Python — eval harness unit tests (pytest) | `.venv/bin/python -m pytest tests/test_evals.py -q` | 10 | 10 |
+| **Python — ai-risk-service full suite** | `.venv/bin/python -m pytest tests/ -q` | **48** | **48** |
 | Eval harness, mock run (8 cases) | `python3 evals/run_evals.py` | 8 | 8 |
+| Eval harness, **live NIM run (4 grounded cases)** | live NIM, model `nvidia/nemotron-3.5-lightning-30b-a3b` | 4 | **4** |
 | Eval-latency bench, 100 samples/endpoint | `python3 enterprise/infra/benchmark/eval_latency_bench.py` | 100+100 | see table |
 | SSE fan-out bench, 10/25/50 subscribers | `python3 enterprise/infra/benchmark/fanout_bench.py` | 30 | 0 misses |
 | Propagation bench re-run, sandbox-relay | `propagation_bench.py --mode sandbox-relay --samples 10` | 10 | 10 observed, 0 misses |
@@ -28,17 +29,31 @@ ran on 2026-12-02 (UTC) in this sandbox unless marked otherwise.
 The explainer gained a first-class NVIDIA NIM preset
 (`LLM_PROVIDER=nvidia-nim` → `NVIDIA_API_KEY`/`NGC_API_KEY`,
 endpoint `https://integrate.api.nvidia.com/v1`, model
-`meta/llama-3.1-8b-instruct`; `LLM_BASE_URL`/`LLM_MODEL`/`LLM_API_KEY`
+`nvidia/nemotron-3.5-lightning-30b-a3b`; `LLM_BASE_URL`/`LLM_MODEL`/`LLM_API_KEY`
 override). The eval harness (`enterprise/ai-risk-service/evals/`,
 `checker.py` + `cases.py` + `run_evals.py`) checks groundedness
 (every number in the LLM text must appear in the prompt), that the
 action is named, and that empty/whitespace LLM output falls back to
 the template with `fallback_reason` set. 8/8 mock cases pass; results:
 `evals/results/evals-mock-20261202-203702.json` (+ `.md`).
-**No live NIM run exists**: no `NVIDIA_API_KEY`/`NGC_API_KEY` is
-present in this environment, and none was invented or hunted for.
-`run_evals.py --live` prints "Live NIM run skipped: no NVIDIA_API_KEY
-/ NGC_API_KEY" and exits cleanly. A live run is pending the user's key.
+
+### NIM evals — LIVE run recorded 2026-12-02
+
+The dead default model (`meta/llama-3.1-8b-instruct`, EOL 2026-08-26,
+HTTP 410) was replaced with `nvidia/nemotron-3.5-lightning-30b-a3b`
+across the preset, the eval harness and these notes. A live run
+against the real NIM endpoint passed **4/4 grounded cases** (all
+`source: llm`, no violations); results:
+`enterprise/ai-risk-service/evals/results/evals-live-nim-20261202-235931.json`
+(+ `.md`). The first live attempt exposed two real bugs, both fixed
+before the passing run: (1) `max_tokens` 1500 was too small — the
+model spent all 1500 tokens reasoning and returned no content
+(`finish_reason: length`); the ceiling is now 4096 (measured 1902
+reasoning tokens on the rollback prompt). (2) The checker flagged a
+correct "65% confidence" for the prompt's 0.65; it now accepts a
+percent written as its matching fraction. The four non-grounded cases
+are `mock_only` and are skipped in live mode: they test scripted
+behaviour a real model answering honestly cannot reproduce.
 
 ### Benchmarks — eval latency and SSE fan-out (2026-12-02 ~20:38–20:41 UTC)
 

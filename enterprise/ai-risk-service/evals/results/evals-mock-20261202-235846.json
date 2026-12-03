@@ -1,0 +1,102 @@
+{
+  "evals": "release explainer groundedness + fallback",
+  "mode": "mock",
+  "generated_at_utc": "2026-12-02T23:58:46.484959+00:00",
+  "passed": 8,
+  "failed": 0,
+  "total": 8,
+  "results": [
+    {
+      "name": "rollback-spike-grounded",
+      "expect": "pass",
+      "source": "llm",
+      "model": "gpt-4o-mini",
+      "provider": null,
+      "fallback_reason": null,
+      "violations": [],
+      "explanation": "Roll back checkout-redesign: error rate is up 8.0% vs baseline on a sample of 5000, so the recommendation is ROLLBACK with confidence 0.90 and a suggested rollout of 0%.",
+      "passed": true
+    },
+    {
+      "name": "continue-healthy-grounded",
+      "expect": "pass",
+      "source": "llm",
+      "model": "gpt-4o-mini",
+      "provider": null,
+      "fallback_reason": null,
+      "violations": [],
+      "explanation": "Continue the rollout of checkout-redesign to 35%: all guardrail metrics are within tolerance on a sample of 5000, confidence 0.85.",
+      "passed": true
+    },
+    {
+      "name": "hold-low-sample-grounded",
+      "expect": "pass",
+      "source": "llm",
+      "model": "gpt-4o-mini",
+      "provider": null,
+      "fallback_reason": null,
+      "violations": [],
+      "explanation": "Hold checkout-redesign: sample size is only 42, below the minimum 100, so the recommendation is HOLD with confidence 0.40.",
+      "passed": true
+    },
+    {
+      "name": "hold-moderate-grounded",
+      "expect": "pass",
+      "source": "llm",
+      "model": "gpt-4o-mini",
+      "provider": null,
+      "fallback_reason": null,
+      "violations": [],
+      "explanation": "Hold checkout-redesign: error rate is up 0.60% vs baseline and latency p95 is up 80ms, so the recommendation is HOLD with confidence 0.65.",
+      "passed": true
+    },
+    {
+      "name": "hallucinated-numbers-flagged",
+      "expect": "flagged",
+      "source": "llm",
+      "model": "gpt-4o-mini",
+      "provider": null,
+      "fallback_reason": null,
+      "violations": [
+        "invented number: 99.9 (not in prompt)",
+        "invented number: 500 (not in prompt)",
+        "invented number: 12 (not in prompt)"
+      ],
+      "explanation": "Roll back now \u2014 error rate jumped 99.9% and latency p95 is up 500 ms, with only 12 users affected.",
+      "passed": true
+    },
+    {
+      "name": "empty-llm-output-falls-back",
+      "expect": "fallback",
+      "source": "template",
+      "model": null,
+      "provider": null,
+      "fallback_reason": "llm-empty-response",
+      "violations": [],
+      "explanation": "Recommendation for flag `checkout-redesign`: CONTINUE_ROLLOUT (confidence 0.85) \u2014 continue the rollout. All guardrail metrics within tolerance vs baseline (error +0.10%, latency +10ms, success +0.00%). Suggested rollout: 35%. Metrics: sample size 5000, error-rate delta +0.10% vs baseline, latency p95 delta +10 ms vs baseline, success-rate delta +0.00% vs baseline.",
+      "passed": true
+    },
+    {
+      "name": "llm-error-falls-back",
+      "expect": "fallback",
+      "source": "template",
+      "model": null,
+      "provider": null,
+      "fallback_reason": "llm-error: RuntimeError",
+      "violations": [],
+      "explanation": "Recommendation for flag `checkout-redesign`: ROLLBACK (confidence 0.90) \u2014 roll back the rollout. Severe regression: error_rate up 8.0% vs baseline Suggested rollout: 0%. Metrics: sample size 5000, error-rate delta +8.00% vs baseline, latency p95 delta +10 ms vs baseline, success-rate delta +0.00% vs baseline.",
+      "passed": true
+    },
+    {
+      "name": "no-key-renders-template",
+      "expect": "fallback",
+      "source": "template",
+      "model": null,
+      "provider": null,
+      "fallback_reason": "llm-not-configured",
+      "violations": [],
+      "explanation": "Recommendation for flag `checkout-redesign`: ROLLBACK (confidence 0.90) \u2014 roll back the rollout. Severe regression: error_rate up 8.0% vs baseline Suggested rollout: 0%. Metrics: sample size 5000, error-rate delta +8.00% vs baseline, latency p95 delta +10 ms vs baseline, success-rate delta +0.00% vs baseline.",
+      "passed": true
+    }
+  ]
+}

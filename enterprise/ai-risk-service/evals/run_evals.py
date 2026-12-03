@@ -10,7 +10,7 @@ Mock mode (default, offline, no key needed):
 Live NIM mode (needs the user's NVIDIA API key — never stored here):
     NVIDIA_API_KEY=<key> python3 evals/run_evals.py --live
     Re-runs the same cases against the real NIM endpoint
-    (https://integrate.api.nvidia.com/v1, meta/llama-3.1-8b-instruct by
+    (https://integrate.api.nvidia.com/v1, nvidia/nemotron-3.5-lightning-30b-a3b by
     default) and labels the report "live-nim". Without a key in the
     environment, --live prints a skip notice and exits 0 with mock
     results only. Mock results are NEVER presented as a live NIM run:
@@ -101,8 +101,8 @@ def run_live_nim(env):
     })
     results = []
     for case in CASES:
-        if case.get("no_key") or case.get("mock_error"):
-            continue  # mock-only cases: no-key / error injection
+        if case.get("no_key") or case.get("mock_error") or case.get("mock_only"):
+            continue  # mock-only cases: no-key / error injection / scripted text
         results.append(run_case(case, explainer))
     return results
 

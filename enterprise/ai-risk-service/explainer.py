@@ -26,7 +26,7 @@ NVIDIA NIM (first-class preset — see ``evals/README.md``):
 - Set ``LLM_PROVIDER=nvidia-nim`` and ``NVIDIA_API_KEY`` (or
   ``NGC_API_KEY``). The base URL then defaults to the NIM OpenAI-compatible
   endpoint ``https://integrate.api.nvidia.com/v1`` and the model defaults
-  to ``meta/llama-3.1-8b-instruct``. ``LLM_BASE_URL`` / ``LLM_MODEL`` still
+  to ``nvidia/nemotron-3.5-lightning-30b-a3b``. ``LLM_BASE_URL`` / ``LLM_MODEL`` still
   override those defaults. The client is the same stdlib
   OpenAI-compatible client — NIM speaks the same ``/chat/completions``
   API — so no new dependencies are needed, and the service still runs
@@ -45,7 +45,7 @@ DEFAULT_MODEL = "gpt-4o-mini"
 
 # NVIDIA NIM — OpenAI-compatible inference endpoint (NVIDIA Build).
 NIM_BASE_URL = "https://integrate.api.nvidia.com/v1"
-NIM_DEFAULT_MODEL = "meta/llama-3.1-8b-instruct"
+NIM_DEFAULT_MODEL = "nvidia/nemotron-3.5-lightning-30b-a3b"
 
 _SYSTEM_PROMPT = (
     "You explain feature-flag release decisions to a release engineer. "
@@ -155,7 +155,13 @@ class OpenAICompatibleClient:
                 {"role": "user", "content": prompt},
             ],
             "temperature": 0.2,
-            "max_tokens": 400,
+            # 4096, not 400: reasoning models (e.g. Nemotron) spend most
+            # of the budget on reasoning tokens and the answer truncates
+            # to nothing below the ceiling. Measured 2026-12-02 on the
+            # rollback prompt: 1902 reasoning tokens before any content,
+            # so 1500 still returned an empty answer (finish_reason
+            # length). 4096 is a ceiling, not a target.
+            "max_tokens": 4096,
         }
         req = urllib.request.Request(
             self.base_url + "/chat/completions",
@@ -199,7 +205,7 @@ class Explainer:
 
         Provider selection: ``LLM_PROVIDER=nvidia-nim`` (or ``nim``)
         switches the key lookup to ``NVIDIA_API_KEY`` / ``NGC_API_KEY``
-        and the defaults to the NIM endpoint + ``meta/llama-3.1-8b-instruct``.
+        and the defaults to the NIM endpoint + ``nvidia/nemotron-3.5-lightning-30b-a3b``.
         Anything else (or unset) keeps the generic OpenAI-compatible
         defaults. ``LLM_BASE_URL`` / ``LLM_MODEL`` / ``LLM_API_KEY`` always
         win over the provider defaults when set.

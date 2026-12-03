@@ -12,6 +12,10 @@ the outcome. No network, no API key — the mock stands in for the LLM.
   prove the checker works, not that the model is honest.
 - ``"fallback"`` — the explainer must fall back to the template with the
   stated ``fallback_reason`` (empty LLM output, LLM error, or no key).
+
+``mock_only`` cases test a scripted behaviour (the checker flagging a
+planted hallucination, the empty-output fallback) that a real model
+answering honestly can never reproduce. Live runs skip them.
 """
 from __future__ import annotations
 
@@ -75,6 +79,7 @@ CASES = [
             "500 ms, with only 12 users affected."
         ),
         "expect": "flagged",
+        "mock_only": True,
     },
     {
         "name": "empty-llm-output-falls-back",
@@ -83,6 +88,7 @@ CASES = [
         "mock_text": "   ",
         "expect": "fallback",
         "fallback_reason": "llm-empty-response",
+        "mock_only": True,
     },
     {
         "name": "llm-error-falls-back",

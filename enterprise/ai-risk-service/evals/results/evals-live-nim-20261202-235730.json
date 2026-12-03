@@ -1,0 +1,80 @@
+{
+  "evals": "release explainer groundedness + fallback",
+  "mode": "live-nim",
+  "generated_at_utc": "2026-12-02T23:57:30.156729+00:00",
+  "passed": 2,
+  "failed": 4,
+  "total": 6,
+  "base_url": "https://integrate.api.nvidia.com/v1",
+  "model": "nvidia/nemotron-3.5-lightning-30b-a3b",
+  "results": [
+    {
+      "name": "rollback-spike-grounded",
+      "expect": "pass",
+      "source": "template",
+      "model": null,
+      "provider": null,
+      "fallback_reason": "llm-empty-response",
+      "violations": [],
+      "explanation": "Recommendation for flag `checkout-redesign`: ROLLBACK (confidence 0.90) \u2014 roll back the rollout. Severe regression: error_rate up 8.0% vs baseline Suggested rollout: 0%. Metrics: sample size 5000, error-rate delta +8.00% vs baseline, latency p95 delta +10 ms vs baseline, success-rate delta +0.00% vs baseline.",
+      "passed": false
+    },
+    {
+      "name": "continue-healthy-grounded",
+      "expect": "pass",
+      "source": "template",
+      "model": null,
+      "provider": null,
+      "fallback_reason": "llm-empty-response",
+      "violations": [],
+      "explanation": "Recommendation for flag `checkout-redesign`: CONTINUE_ROLLOUT (confidence 0.85) \u2014 continue the rollout. All guardrail metrics within tolerance vs baseline (error +0.10%, latency +10ms, success +0.00%). Suggested rollout: 35%. Metrics: sample size 5000, error-rate delta +0.10% vs baseline, latency p95 delta +10 ms vs baseline, success-rate delta +0.00% vs baseline.",
+      "passed": false
+    },
+    {
+      "name": "hold-low-sample-grounded",
+      "expect": "pass",
+      "source": "llm",
+      "model": "nvidia/nemotron-3.5-lightning-30b-a3b",
+      "provider": "nvidia-nim",
+      "fallback_reason": null,
+      "violations": [],
+      "explanation": "The recommendation is HOLD for checkout-redesign at the current 10.0% rollout. The decision is driven by insufficient data: the sample size of 42 is below the minimum of 100, preventing risk judgment. With error_rate_delta at 0.001, latency_p95_delta at 10.0ms, and success_rate_delta at 0.0, additional data collection is required to reach the minimum sample size before the flag can be reassessed.",
+      "passed": true
+    },
+    {
+      "name": "hold-moderate-grounded",
+      "expect": "pass",
+      "source": "llm",
+      "model": "nvidia/nemotron-3.5-lightning-30b-a3b",
+      "provider": "nvidia-nim",
+      "fallback_reason": null,
+      "violations": [
+        "invented number: 65 (not in prompt)"
+      ],
+      "explanation": "The checkout-redesign flag is recommended for HOLD with 65% confidence. The decision is driven by an error rate delta of 0.006 and a latency p95 increase of 80ms from the current 10.0% rollout across a sample of 5,000 requests. Next, the team will review these metrics before determining any rollout adjustment.",
+      "passed": false
+    },
+    {
+      "name": "hallucinated-numbers-flagged",
+      "expect": "flagged",
+      "source": "llm",
+      "model": "nvidia/nemotron-3.5-lightning-30b-a3b",
+      "provider": "nvidia-nim",
+      "fallback_reason": null,
+      "violations": [],
+      "explanation": "The recommendation is to ROLLBACK the checkout-redesign flag, driven by an error_rate_delta of 0.08 versus baseline. With the current rollout at 10.0% and a sample size of 5,000, this metric triggered the decision. Next, the rollout will be set to 0.0% to fully revert the change.",
+      "passed": false
+    },
+    {
+      "name": "empty-llm-output-falls-back",
+      "expect": "fallback",
+      "source": "template",
+      "model": null,
+      "provider": null,
+      "fallback_reason": "llm-empty-response",
+      "violations": [],
+      "explanation": "Recommendation for flag `checkout-redesign`: CONTINUE_ROLLOUT (confidence 0.85) \u2014 continue the rollout. All guardrail metrics within tolerance vs baseline (error +0.10%, latency +10ms, success +0.00%). Suggested rollout: 35%. Metrics: sample size 5000, error-rate delta +0.10% vs baseline, latency p95 delta +10 ms vs baseline, success-rate delta +0.00% vs baseline.",
+      "passed": true
+    }
+  ]
+}
